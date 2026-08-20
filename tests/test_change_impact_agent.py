@@ -2,7 +2,7 @@
 
 import json
 import pytest
-from src.core.graph_store import KuzuGraphStore
+from src.core.graph_store import InMemoryGraphStore, BaseGraphStore
 from src.core.vector_store import QdrantVectorStore
 from src.core.shacl_validator import SHACLValidator
 from src.audit.audit_logger import AuditLogger, AuditActionType
@@ -36,7 +36,7 @@ from src.core.models import (
 def test_environment(tmp_path):
     """Fixture providing initialized graph, vector, validator, and audit logger instances."""
     audit_file = tmp_path / "test_audit.jsonl"
-    graph_store = KuzuGraphStore(in_memory=True)
+    graph_store = InMemoryGraphStore()
     vector_store = QdrantVectorStore(location=":memory:")
     shacl_validator = SHACLValidator()
     audit_logger = AuditLogger(log_path=audit_file)

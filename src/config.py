@@ -23,8 +23,16 @@ class FabricConfig(BaseSettings):
     
     # Storage Paths
     DATA_DIR: Path = Field(default_factory=lambda: Path(__file__).resolve().parent.parent / "data")
-    KUZU_DB_PATH: Path = Field(default_factory=lambda: Path(__file__).resolve().parent.parent / "data" / "kuzu_db")
     AUDIT_LOG_PATH: Path = Field(default_factory=lambda: Path(__file__).resolve().parent.parent / "data" / "audit_trail.jsonl")
+
+    # Graph Store Settings (Bolt / Memgraph / Neo4j or In-Memory NetworkX)
+    USE_IN_MEMORY_GRAPH: bool = True
+    GRAPH_STORE_TYPE: Literal["in_memory", "bolt"] = "in_memory"
+    NEO4J_URI: str = "bolt://localhost:7687"
+    NEO4J_USER: str = "neo4j"
+    NEO4J_PASSWORD: str = "password"
+    NEO4J_DATABASE: str = "neo4j"
+    MEMGRAPH_URI: str = "bolt://localhost:7687"
 
     # Vector Store & Embeddings
     QDRANT_LOCATION: str = ":memory:"  # or path / URL

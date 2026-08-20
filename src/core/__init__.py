@@ -13,9 +13,16 @@ from src.core.models import (
     SOPDocument,
     ValidationReport,
     ValidationViolation,
+    ImpactGraphResult,
 )
 from src.core.shacl_validator import SHACLValidator
-from src.core.graph_store import KuzuGraphStore
+from src.core.graph_store import (
+    BaseGraphStore,
+    InMemoryGraphStore,
+    BoltGraphStore,
+    get_graph_store,
+    KuzuGraphStore,
+)
 from src.core.vector_store import QdrantVectorStore
 
 __all__ = [
@@ -31,7 +38,12 @@ __all__ = [
     "SOPDocument",
     "ValidationReport",
     "ValidationViolation",
+    "ImpactGraphResult",
     "SHACLValidator",
+    "BaseGraphStore",
+    "InMemoryGraphStore",
+    "BoltGraphStore",
+    "get_graph_store",
     "KuzuGraphStore",
     "QdrantVectorStore",
 ]

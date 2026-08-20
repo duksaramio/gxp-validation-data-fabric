@@ -290,3 +290,36 @@ class ValidationReport(BaseModel):
     violations: List[ValidationViolation] = Field(default_factory=list)
     validation_timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     details: Optional[str] = None
+
+
+class ImpactGraphResult(BaseModel):
+    """Structured result of a blast-radius / change impact graph traversal."""
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    target_id: str
+    directly_impacted_requirements: List[Dict[str, Any]] = Field(default_factory=list)
+    dependent_child_requirements: List[Dict[str, Any]] = Field(default_factory=list)
+    affected_risks: List[Dict[str, Any]] = Field(default_factory=list)
+    tests_requiring_re_execution: List[Dict[str, Any]] = Field(default_factory=list)
+    governing_sops: List[Dict[str, Any]] = Field(default_factory=list)
+
+    def __getitem__(self, item: str) -> Any:
+        if hasattr(self, item):
+            return getattr(self, item)
+        raise KeyError(item)
+
+    def __contains__(self, item: str) -> bool:
+        return hasattr(self, item)
+
+    def get(self, item: str, default: Any = None) -> Any:
+        return getattr(self, item, default)
+
+    def keys(self):
+        return self.model_dump().keys()
+
+    def values(self):
+        return self.model_dump().values()
+
+    def items(self):
+        return self.model_dump().items()
+

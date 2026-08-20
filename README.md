@@ -20,9 +20,9 @@ graph TD
     end
 
     subgraph Layer2["Layer 2: Graph Traversal & Hybrid Retrieval"]
-        IngestOK --> KuzuGraph["Kùzu Embedded Graph (Cypher Traversals)"]
+        IngestOK --> GraphStore["Dual-Mode Graph Store (Memgraph/Neo4j Bolt | NetworkX In-Memory)"]
         SOPDocs["SOPs, Tech Specs & Deviations"] --> Qdrant["Qdrant Vector Store (Dense Search)"]
-        KuzuGraph --> Hybrid["Hybrid Retrieval & Blast Radius Engine"]
+        GraphStore --> Hybrid["Hybrid Retrieval & Blast Radius Engine"]
         Qdrant --> Hybrid
     end
 
@@ -53,9 +53,11 @@ graph TD
 - **Pydantic v2 Domain Models (`models.py`)**: Strict typing, data validation, and bidirectional RDFLib serialization.
 
 ### 2. Graph Traversal & Hybrid Retrieval (`src/core/graph_store.py`, `src/core/vector_store.py`)
-- **Embedded Kùzu Property Graph (`graph_store.py`)**:
-  - Ingestion of nodes and typed relationships (`BELONGS_TO`, `IMPLEMENTS`, `HAS_RISK`, `MITIGATES`, `VERIFIES`, `IMPACTS`, `GOVERNED_BY`).
-  - Parameterized Cypher queries for upstream & downstream **Blast Radius Analysis** (transitive dependencies across $n$-tier requirements).
+- **Dual-Mode Graph Store (`graph_store.py`)**:
+  - **`BoltGraphStore`**: Production-grade Cypher engine connecting to Memgraph or Neo4j over the official `neo4j` Bolt protocol driver.
+  - **`InMemoryGraphStore`**: Zero-dependency `networkx` graph engine for instant local execution, test suites, and offline CLI demos.
+  - Ingestion of nodes and typed relationships (`BELONGS_TO`, `IMPLEMENTS`, `HAS_RISK`, `MITIGATES`, `VERIFIES`, `IMPACTS`, `GOVERNED_BY`) and direct RDF triples.
+  - Multi-tier **Blast Radius Analysis** (transitive dependencies across $n$-tier requirements returning structured `ImpactGraphResult`).
   - Requirements Traceability Matrix (RTM) generation and automated gap / orphan detection.
 - **Qdrant Vector Store (`vector_store.py`)**:
   - Semantic vector indexing for unstructured SOPs, validation protocols, and technical specifications.
@@ -88,7 +90,7 @@ gxp_data_fabric/
 │   │   ├── __init__.py
 │   │   ├── models.py                # Pydantic v2 domain models with RDF/Graph export
 │   │   ├── shacl_validator.py       # pySHACL execution engine & violation parser
-│   │   ├── graph_store.py           # Embedded Kùzu graph & Cypher queries
+│   │   ├── graph_store.py           # Dual-mode Bolt & NetworkX graph stores
 │   │   └── vector_store.py          # Qdrant vector store for SOP retrieval
 │   ├── agents/
 │   │   ├── __init__.py
@@ -100,7 +102,7 @@ gxp_data_fabric/
 └── tests/
     ├── __init__.py
     ├── test_shacl_gates.py          # pySHACL conformance & CSA gate test cases
-    ├── test_graph_traversals.py     # Kùzu graph, Cypher traversals & RTM tests
+    ├── test_graph_traversals.py     # Graph traversals, blast radius & RTM tests
     └── test_change_impact_agent.py  # Agent, tools, and audit integrity tests
 ```
 

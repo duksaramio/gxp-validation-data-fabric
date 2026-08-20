@@ -3,7 +3,7 @@
 
 Demonstrates the 3-layer architecture:
 1. Master Data & SHACL Ingestion Gate (pySHACL / RDFLib / Pydantic v2)
-2. Graph Traversal & Hybrid Retrieval (Kùzu embedded Cypher & Qdrant vector store)
+2. Graph Traversal & Hybrid Retrieval (Memgraph/Neo4j Bolt & NetworkX in-memory graph with Qdrant vector store)
 3. Pydantic AI Agent with 21 CFR Part 11 & ALCOA+ Audit Lineage
 """
 
@@ -31,7 +31,7 @@ from src.core.models import (
     RiskSeverity,
 )
 from src.core.shacl_validator import SHACLValidator
-from src.core.graph_store import KuzuGraphStore
+from src.core.graph_store import InMemoryGraphStore, BaseGraphStore, get_graph_store
 from src.core.vector_store import QdrantVectorStore
 from src.audit.audit_logger import AuditLogger, AuditActionType
 from src.agents.tools import AgentDependencies
@@ -48,7 +48,7 @@ def print_banner():
 / /_/ /_>  </ ____/  | |/ / /_/ / / / /_/ / /_/ / /_/ / /_/ / / / / /_/ / /_/ / /_/ /_/ / / __/ / /_/ / /_/ / /  / / /__  
 \____//_/|_/_/       |___/\__,_/_/_/\__,_/\__,_/\__/_/\____/_/ /_/_____/\__,_/\__/\__,_/ /_/    \__,_/_.___/_/  /_/\___/   
     """
-    console.print(Panel(Text(banner_text, style="bold cyan"), title="[bold white]Life Sciences & MedTech Computer Software Assurance[/bold white]", subtitle="[bold yellow]21 CFR Part 11 • GAMP 5 • FDA CSA • pySHACL • Kùzu • Qdrant • Pydantic AI[/bold yellow]"))
+    console.print(Panel(Text(banner_text, style="bold cyan"), title="[bold white]Life Sciences & MedTech Computer Software Assurance[/bold white]", subtitle="[bold yellow]21 CFR Part 11 • GAMP 5 • FDA CSA • pySHACL • Memgraph/Neo4j & NetworkX • Qdrant • Pydantic AI[/bold yellow]"))
 
 
 def main():
@@ -60,7 +60,7 @@ def main():
     console.print("\n[bold green]═══ STEP 1: Master Data Ingestion & pySHACL Gate Verification ═══[/bold green]")
 
     shacl_validator = SHACLValidator()
-    graph_store = KuzuGraphStore(in_memory=True)
+    graph_store: BaseGraphStore = get_graph_store(use_in_memory=True)
     vector_store = QdrantVectorStore(location=":memory:")
     audit_logger = AuditLogger()
 
@@ -169,7 +169,7 @@ def main():
 
     entities = [sys_scada, sys_ems, urs_ph, frs_pid, ds_pump, risk_ph, tc_oq]
 
-    # Ingest into Kùzu Graph
+    # Ingest into Graph Store
     graph_store.ingest_entities(entities)
 
     # Run pySHACL Conformance Gate

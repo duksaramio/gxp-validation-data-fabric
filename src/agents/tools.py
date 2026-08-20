@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Dict, Any, List, Optional
 from pydantic_ai import RunContext
 
-from src.core.graph_store import KuzuGraphStore
+from src.core.graph_store import BaseGraphStore
 from src.core.vector_store import QdrantVectorStore
 from src.core.shacl_validator import SHACLValidator
 from src.audit.audit_logger import AuditLogger, AuditActionType
@@ -13,7 +13,7 @@ from src.audit.audit_logger import AuditLogger, AuditActionType
 @dataclass
 class AgentDependencies:
     """Shared contextual dependencies injected into agent tool calls."""
-    graph_store: KuzuGraphStore
+    graph_store: BaseGraphStore
     vector_store: QdrantVectorStore
     shacl_validator: SHACLValidator
     audit_logger: AuditLogger

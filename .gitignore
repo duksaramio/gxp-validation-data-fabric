@@ -35,7 +35,8 @@ htmlcov/
 # Local databases & logs
 data/
 *.db
-*.kuzu
 *.log
 .env
 .DS_Store
+.idea/
+

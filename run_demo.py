@@ -41,7 +41,7 @@ console = Console()
 
 
 def print_banner():
-    banner_text = """
+    banner_text = r"""
    ______      ____   _    __      ___     __      __  _             ____        __          ______      __           _     
   / ____/  __ / __ \ | |  / /___ _/ (_)___/ /___ _/ /_(_)___  ____  / __ \____ _/ /_____ _  / ____/___ _/ /_  _____(_)____
  / / __ | |/_/ /_/ / | | / / __ `/ / / __  / __ `/ __/ / __ \/ __ \/ / / / __ `/ __/ __ `/ / /_  / __ `/ __ \/ ___/ / ___/
@@ -155,7 +155,7 @@ def main():
         mitigated_by_ids=["TC-OQ-101"],
     )
 
-    # Define Scripted Test Case
+    # Define Scripted Test Cases satisfying CSA High-Risk & Traceability Gates
     tc_oq = TestCase(
         id="TC-OQ-101",
         title="OQ Formal Scripted Test: pH Control Range & Failsafe Interlock",
@@ -166,8 +166,16 @@ def main():
         verifies_risk_ids=[risk_ph.id],
         mitigates_risk_ids=[risk_ph.id],
     )
+    tc_iq = TestCase(
+        id="TC-IQ-201",
+        title="IQ Formal Scripted Test: Peristaltic Pump Stepper Driver Interface",
+        test_type=TestType.SCRIPTED,
+        protocol_type=TestProtocolType.IQ,
+        status=ValidationStatus.APPROVED,
+        verifies_req_ids=[ds_pump.id],
+    )
 
-    entities = [sys_scada, sys_ems, urs_ph, frs_pid, ds_pump, risk_ph, tc_oq]
+    entities = [sys_scada, sys_ems, urs_ph, frs_pid, ds_pump, risk_ph, tc_oq, tc_iq]
 
     # Ingest into Graph Store
     graph_store.ingest_entities(entities)
@@ -178,6 +186,8 @@ def main():
         console.print("[bold green]✓ SHACL Conformance Gate: PASSED (0 violations)[/bold green]")
     else:
         console.print(f"[bold red]✗ SHACL Conformance Gate FAILED ({report.total_violations} violations)[/bold red]")
+        for v in report.violations:
+            console.print(f"  [red]• {v.source_shape}: {v.message}[/red]")
 
     # Log Master Data Ingestion to 21 CFR Part 11 Audit Trail
     audit_logger.log_event(
@@ -185,7 +195,7 @@ def main():
         entity_id="MASTER_DATA_LOAD",
         operator_id=operator_id,
         justification="Baseline GxP validation data fabric load for Bioreactor SCADA & EMS",
-        payload={"systems": 2, "requirements": 3, "risks": 1, "test_cases": 1, "sops": 2},
+        payload={"systems": 2, "requirements": 3, "risks": 1, "test_cases": 2, "sops": 2},
     )
 
     # Display Master Data Summary Table
@@ -197,7 +207,7 @@ def main():
     table.add_column("CSA Category", style="blue")
     table.add_column("Status", style="magenta")
 
-    for e in [sys_scada, urs_ph, frs_pid, ds_pump, risk_ph, tc_oq]:
+    for e in [sys_scada, urs_ph, frs_pid, ds_pump, risk_ph, tc_oq, tc_iq]:
         table.add_row(
             e.id,
             e.__class__.__name__,

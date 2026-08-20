@@ -1,0 +1,187 @@
+@prefix gxp: <http://example.org/gxp#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ==============================================================================
+# GxP Validation Data Fabric - SHACL Conformance Shapes & CSA Gates
+# Enforcing FDA 21 CFR Part 11, GAMP 5, and Computer Software Assurance (CSA)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Base Requirement Shape
+# ------------------------------------------------------------------------------
+gxp:RequirementShape a sh:NodeShape ;
+    sh:targetClass gxp:Requirement, gxp:UserRequirement, gxp:FunctionalRequirement, gxp:DesignSpecification ;
+    sh:property [
+        sh:path gxp:id ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Requirement must possess exactly one unique identifier (gxp:id)." ;
+    ] ;
+    sh:property [
+        sh:path gxp:title ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Requirement must have a descriptive title." ;
+    ] ;
+    sh:property [
+        sh:path gxp:belongsToSystem ;
+        sh:minCount 1 ;
+        sh:class gxp:System ;
+        sh:message "Requirement must be mapped to a valid GxP System." ;
+    ] ;
+    sh:property [
+        sh:path gxp:gxpCriticality ;
+        sh:in ( "High"^^xsd:string "Medium"^^xsd:string "Low"^^xsd:string "Non-GxP"^^xsd:string ) ;
+        sh:message "GxP Criticality must be one of: High, Medium, Low, Non-GxP." ;
+    ] .
+
+# ------------------------------------------------------------------------------
+# 2. CSA Risk-to-Test Assurance Gate
+# Under FDA CSA: High-Risk / Direct-Impact requirements MUST be verified by
+# at least one formal Scripted Test Case.
+# ------------------------------------------------------------------------------
+gxp:CsaHighRiskRequirementShape a sh:NodeShape ;
+    sh:targetClass gxp:Requirement, gxp:UserRequirement, gxp:FunctionalRequirement ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "CSA Compliance Violation: High Criticality / Direct Impact requirement {$this} must have at least one formal Scripted Test Case verifying it." ;
+        sh:select """
+            PREFIX gxp: <http://example.org/gxp#>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            SELECT $this
+            WHERE {
+                $this gxp:gxpCriticality "High"^^xsd:string .
+                FILTER NOT EXISTS {
+                    ?tc a gxp:ScriptedTestCase ;
+                        gxp:verifies $this .
+                }
+                FILTER NOT EXISTS {
+                    ?tc a gxp:TestCase ;
+                        gxp:testType "Scripted"^^xsd:string ;
+                        gxp:verifies $this .
+                }
+            }
+        """ ;
+    ] .
+
+# ------------------------------------------------------------------------------
+# 3. Traceability Completeness Gate
+# Every approved or verified requirement must have at least one test case
+# ------------------------------------------------------------------------------
+gxp:RequirementTraceabilityShape a sh:NodeShape ;
+    sh:targetClass gxp:Requirement, gxp:UserRequirement, gxp:FunctionalRequirement ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Traceability Gap: Requirement {$this} is Approved or Implemented but has no linked Test Case." ;
+        sh:select """
+            PREFIX gxp: <http://example.org/gxp#>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            SELECT $this
+            WHERE {
+                $this gxp:status ?status .
+                FILTER (?status IN ("Approved"^^xsd:string, "Implemented"^^xsd:string, "Verified"^^xsd:string))
+                FILTER NOT EXISTS {
+                    ?tc gxp:verifies $this .
+                }
+            }
+        """ ;
+    ] .
+
+# ------------------------------------------------------------------------------
+# 4. Risk Assessment Mitigation Gate
+# Critical or Major risk items must have documented mitigation controls
+# ------------------------------------------------------------------------------
+gxp:RiskMitigationShape a sh:NodeShape ;
+    sh:targetClass gxp:RiskItem ;
+    sh:property [
+        sh:path gxp:id ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "RiskItem must have an identifier." ;
+    ] ;
+    sh:property [
+        sh:path gxp:severity ;
+        sh:in ( "Critical"^^xsd:string "Major"^^xsd:string "Minor"^^xsd:string "Negligible"^^xsd:string ) ;
+        sh:message "Severity must be Critical, Major, Minor, or Negligible." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Risk Control Violation: Critical or Major RiskItem {$this} has no mitigating Requirement or Test Control." ;
+        sh:select """
+            PREFIX gxp: <http://example.org/gxp#>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            SELECT $this
+            WHERE {
+                $this gxp:severity ?sev .
+                FILTER (?sev IN ("Critical"^^xsd:string, "Major"^^xsd:string))
+                FILTER NOT EXISTS {
+                    ?mitigator gxp:mitigates $this .
+                }
+            }
+        """ ;
+    ] .
+
+# ------------------------------------------------------------------------------
+# 5. Change Control & 21 CFR Part 11 Electronic Signature Gate
+# Approved Change Requests must have an operator ID, justification, and signature
+# ------------------------------------------------------------------------------
+gxp:ChangeControlPart11Shape a sh:NodeShape ;
+    sh:targetClass gxp:ChangeRequest ;
+    sh:property [
+        sh:path gxp:id ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ChangeRequest must have an identifier." ;
+    ] ;
+    sh:property [
+        sh:path gxp:justification ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ChangeRequest must have a documented regulatory/technical justification." ;
+    ] ;
+    sh:property [
+        sh:path gxp:impacts ;
+        sh:minCount 1 ;
+        sh:message "ChangeRequest must specify at least one impacted entity." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "21 CFR Part 11 Non-Compliance: Approved ChangeRequest {$this} lacks mandatory electronic signature and operator attribution." ;
+        sh:select """
+            PREFIX gxp: <http://example.org/gxp#>
+            PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+            SELECT $this
+            WHERE {
+                $this gxp:status "Approved"^^xsd:string .
+                FILTER (
+                    NOT EXISTS { $this gxp:signature ?sig } ||
+                    NOT EXISTS { $this gxp:operatorId ?op }
+                )
+            }
+        """ ;
+    ] .
+
+# ------------------------------------------------------------------------------
+# 6. Test Case Verification Shape
+# ------------------------------------------------------------------------------
+gxp:TestCaseShape a sh:NodeShape ;
+    sh:targetClass gxp:TestCase, gxp:ScriptedTestCase, gxp:UnscriptedTestCase ;
+    sh:property [
+        sh:path gxp:id ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "TestCase must have an identifier." ;
+    ] ;
+    sh:property [
+        sh:path gxp:verifies ;
+        sh:minCount 1 ;
+        sh:message "TestCase must verify at least one Requirement or RiskItem." ;
+    ] ;
+    sh:property [
+        sh:path gxp:testType ;
+        sh:in ( "Scripted"^^xsd:string "Unscripted"^^xsd:string "Automated"^^xsd:string "Exploratory"^^xsd:string ) ;
+        sh:message "testType must be Scripted, Unscripted, Automated, or Exploratory." ;
+    ] .

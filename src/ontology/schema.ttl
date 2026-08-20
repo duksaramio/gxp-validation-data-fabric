@@ -1,0 +1,213 @@
+@prefix gxp: <http://example.org/gxp#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ==============================================================================
+# GxP Validation Data Fabric Core Ontology
+# Compliant with 21 CFR Part 11, GAMP 5 2nd Edition, and FDA CSA Guidelines
+# ==============================================================================
+
+<http://example.org/gxp> a owl:Ontology ;
+    rdfs:label "GxP Validation and Computer Software Assurance (CSA) Ontology" ;
+    rdfs:comment "Formal semantic data model for life sciences computerized system validation, traceability, and change control." ;
+    owl:versionInfo "1.0.0" .
+
+# ------------------------------------------------------------------------------
+# Core Classes
+# ------------------------------------------------------------------------------
+
+gxp:ValidationEntity a owl:Class ;
+    rdfs:label "Validation Entity" ;
+    rdfs:comment "Root abstract class for all GxP validation lifecycle items." .
+
+gxp:System a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "GxP Computerized System" ;
+    rdfs:comment "A validated computer system, software application, instrument firmware, or cloud infrastructure component." .
+
+gxp:Requirement a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Validation Requirement" ;
+    rdfs:comment "A formal specification requirement (URS, FRS, or DS)." .
+
+gxp:UserRequirement a owl:Class ;
+    rdfs:subClassOf gxp:Requirement ;
+    rdfs:label "User Requirement Specification (URS)" .
+
+gxp:FunctionalRequirement a owl:Class ;
+    rdfs:subClassOf gxp:Requirement ;
+    rdfs:label "Functional Requirement Specification (FRS)" .
+
+gxp:DesignSpecification a owl:Class ;
+    rdfs:subClassOf gxp:Requirement ;
+    rdfs:label "Design Specification (DS)" .
+
+gxp:RiskItem a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Risk Assessment Item" ;
+    rdfs:comment "A failure mode or risk item evaluated for Patient Safety, Product Quality, or Data Integrity (ALCOA+)." .
+
+gxp:TestCase a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Validation Test Case" ;
+    rdfs:comment "A verification activity (IQ, OQ, PQ, Unit, or Integration test)." .
+
+gxp:ScriptedTestCase a owl:Class ;
+    rdfs:subClassOf gxp:TestCase ;
+    rdfs:label "Scripted Test Case" ;
+    rdfs:comment "Step-by-step formal scripted test with documented pre-defined expected results." .
+
+gxp:UnscriptedTestCase a owl:Class ;
+    rdfs:subClassOf gxp:TestCase ;
+    rdfs:label "Unscripted / Exploratory Test Case" ;
+    rdfs:comment "Risk-commensurate exploratory or ad-hoc testing according to FDA CSA." .
+
+gxp:ChangeRequest a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Change Request (CR)" ;
+    rdfs:comment "A formal change control record proposing modifications to a validated state." .
+
+gxp:SOP a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Standard Operating Procedure" ;
+    rdfs:comment "A governing quality procedure or policy." .
+
+gxp:ExecutionRun a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Test Execution Run" ;
+    rdfs:comment "The documented execution evidence of a test case." .
+
+gxp:AuditRecord a owl:Class ;
+    rdfs:subClassOf gxp:ValidationEntity ;
+    rdfs:label "Audit Record" ;
+    rdfs:comment "An immutable 21 CFR Part 11 electronic audit trail entry." .
+
+# ------------------------------------------------------------------------------
+# Object Properties (Relationships)
+# ------------------------------------------------------------------------------
+
+gxp:belongsToSystem a owl:ObjectProperty ;
+    rdfs:label "belongs to system" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range gxp:System .
+
+gxp:implements a owl:ObjectProperty ;
+    rdfs:label "implements" ;
+    rdfs:comment "Links functional requirements or design specs to higher-level requirements." ;
+    rdfs:domain gxp:Requirement ;
+    rdfs:range gxp:Requirement .
+
+gxp:hasRisk a owl:ObjectProperty ;
+    rdfs:label "has risk" ;
+    rdfs:domain gxp:Requirement ;
+    rdfs:range gxp:RiskItem .
+
+gxp:mitigates a owl:ObjectProperty ;
+    rdfs:label "mitigates" ;
+    rdfs:comment "Links a requirement or test control that mitigates a risk." ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range gxp:RiskItem .
+
+gxp:verifies a owl:ObjectProperty ;
+    rdfs:label "verifies" ;
+    rdfs:comment "Links a test case to the requirement or risk it verifies." ;
+    rdfs:domain gxp:TestCase ;
+    rdfs:range gxp:ValidationEntity .
+
+gxp:impacts a owl:ObjectProperty ;
+    rdfs:label "impacts" ;
+    rdfs:comment "Links a change request to impacted systems, requirements, or modules." ;
+    rdfs:domain gxp:ChangeRequest ;
+    rdfs:range gxp:ValidationEntity .
+
+gxp:governedBy a owl:ObjectProperty ;
+    rdfs:label "governed by" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range gxp:SOP .
+
+gxp:hasExecutionRun a owl:ObjectProperty ;
+    rdfs:label "has execution run" ;
+    rdfs:domain gxp:TestCase ;
+    rdfs:range gxp:ExecutionRun .
+
+# ------------------------------------------------------------------------------
+# Datatype Properties (Attributes)
+# ------------------------------------------------------------------------------
+
+gxp:id a owl:DatatypeProperty ;
+    rdfs:label "identifier" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:title a owl:DatatypeProperty ;
+    rdfs:label "title" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:description a owl:DatatypeProperty ;
+    rdfs:label "description" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:status a owl:DatatypeProperty ;
+    rdfs:label "status" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:gxpCriticality a owl:DatatypeProperty ;
+    rdfs:label "GxP Criticality" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:csaCategory a owl:DatatypeProperty ;
+    rdfs:label "CSA Category" ;
+    rdfs:comment "Direct Impact (High Risk), Indirect Impact (Medium Risk), or No Impact (Low Risk)" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:riskScore a owl:DatatypeProperty ;
+    rdfs:label "Risk Priority Score" ;
+    rdfs:domain gxp:RiskItem ;
+    rdfs:range xsd:integer .
+
+gxp:severity a owl:DatatypeProperty ;
+    rdfs:label "Severity" ;
+    rdfs:domain gxp:RiskItem ;
+    rdfs:range xsd:string .
+
+gxp:testType a owl:DatatypeProperty ;
+    rdfs:label "Test Type" ;
+    rdfs:domain gxp:TestCase ;
+    rdfs:range xsd:string .
+
+gxp:executionResult a owl:DatatypeProperty ;
+    rdfs:label "Execution Result" ;
+    rdfs:domain gxp:ExecutionRun ;
+    rdfs:range xsd:string .
+
+gxp:operatorId a owl:DatatypeProperty ;
+    rdfs:label "Operator Identifier" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:signature a owl:DatatypeProperty ;
+    rdfs:label "Electronic Signature Hash" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
+
+gxp:timestamp a owl:DatatypeProperty ;
+    rdfs:label "Timestamp" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:dateTime .
+
+gxp:justification a owl:DatatypeProperty ;
+    rdfs:label "Change Justification" ;
+    rdfs:domain gxp:ChangeRequest ;
+    rdfs:range xsd:string .
+
+gxp:version a owl:DatatypeProperty ;
+    rdfs:label "Version" ;
+    rdfs:domain gxp:ValidationEntity ;
+    rdfs:range xsd:string .
